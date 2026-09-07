@@ -10,8 +10,9 @@ no install, no account.
 | --- | --- |
 | `/gamepad` | Four controller slots, live button and axis readouts, a layout diagram that lights up, per-stick circularity and drift analysis, analog trigger travel, and dual-rumble / trigger-rumble tests. Recognises PlayStation, Xbox, Nintendo, 8BitDo, Logitech and other pads by USB vendor and product id. |
 | `/gpu` | Identifies the real adapter behind WebGL and WebGPU, lists limits and extensions, measures display refresh rate, and runs a scalable fragment-shader load with a frame-time plot, average FPS and 1% lows. |
+| `/display` | Full-screen patterns for the panel itself: nine solid colours for dead and stuck pixels, pure black for backlight bleed and IPS glow, per-channel gradients for banding, near-black and near-white steps for crushed detail, compositor-driven moving bars for ghosting and overdrive overshoot, and one-pixel patterns for scaling and sharpness. |
 | `/mic` | Live waveform, frequency spectrum and dBFS level meter with peak hold and clipping detection. Device switching, echo-cancellation / noise-suppression / auto-gain toggles, and a six-second local recording to play back. |
-| `/keyboard` | Full-size board that lights up per key and keeps a tested/untested tally, n-key rollover measurement, raw `code` / `key` / `keyCode` event log, and detection of keys outside the drawn layout. |
+| `/keyboard` | Full-size board that lights up per key and keeps a tested/untested tally, switchable between QWERTY (US ANSI, 104 keys) and AZERTY (French ISO, 105 keys), n-key rollover measurement, raw `code` / `key` / `keyCode` event log, and detection of keys outside the drawn layout. |
 | `/mouse` | Five-button map, scroll-wheel deltas, a movement trail, true report rate measured from coalesced pointer samples, and switch-chatter detection for the double-click fault. |
 
 ## Running it
@@ -36,6 +37,10 @@ every route prerenders, because all measurement happens in the browser.
   average drops, and that is where the GPU rather than vsync is deciding.
 - **Mouse report rate** comes from `getCoalescedEvents()`, so it can read the full
   1000 Hz of a gaming mouse instead of the 60 Hz the page repaints at.
+- **Keyboard layout switching changes legends, not codes.** `KeyboardEvent.code`
+  always names the physical switch, so the key marked Z on AZERTY still reports
+  `KeyW`. The ISO board is a different shape, though: tall Enter, shortened left
+  Shift, and an `IntlBackslash` key beside it that ANSI has no position for.
 - **Click chatter** is a press under 15 ms or two presses inside 60 ms — the fault
   behind a mouse that double-clicks on its own.
 

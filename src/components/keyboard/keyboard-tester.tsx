@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Meter, Notice, Panel, Stat, Toggle } from "@/components/ui";
 import {
-  BOARD_CODES,
   BOARD_HEIGHT,
   BOARD_WIDTH,
+  boardFor,
+  codesFor,
   describeCode,
-  KEYS,
+  LAYOUTS,
+  type LayoutId,
 } from "@/lib/keyboard-layout";
 
 type LogEntry = {
@@ -37,8 +39,13 @@ export function KeyboardTester() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [maxSimultaneous, setMaxSimultaneous] = useState(0);
   const [capture, setCapture] = useState(true);
+  const [layout, setLayout] = useState<LayoutId>("qwerty");
   const [extraCodes, setExtraCodes] = useState<Set<string>>(new Set());
   const logId = useRef(0);
+
+  const keys = boardFor(layout);
+  // Recomputed per layout: an ISO board draws IntlBackslash, an ANSI one does not.
+  const boardCodes = codesFor(layout);
 
   const push = useCallback((entry: Omit<LogEntry, "id">) => {
     setLog((prev) => [{ ...entry, id: logId.current++ }, ...prev].slice(0, MAX_LOG));
@@ -61,7 +68,7 @@ export function KeyboardTester() {
         return next;
       });
       setSeen((prev) => (prev.has(e.code) ? prev : new Set(prev).add(e.code)));
-      if (e.code && !BOARD_CODES.has(e.code)) {
+      if (e.code && !boardCodes.has(e.code)) {
         setExtraCodes((prev) => (prev.has(e.code) ? prev : new Set(prev).add(e.code)));
       }
 
@@ -109,10 +116,10 @@ export function KeyboardTester() {
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [capture, push]);
+  }, [boardCodes, capture, push]);
 
-  const untested = useMemo(() => KEYS.filter((k) => !seen.has(k.code)), [seen]);
-  const testedCount = KEYS.length - untested.length;
+  const untested = useMemo(() => keys.filter((k) => !seen.has(k.code)), [keys, seen]);
+  const testedCount = keys.length - untested.length;
 
   const reset = () => {
     setSeen(new Set());
@@ -142,11 +149,30 @@ export function KeyboardTester() {
 
       <Panel
         title="Board"
-        subtitle={`${testedCount} of ${KEYS.length} keys registered`}
+        subtitle={`${testedCount} of ${keys.length} keys registered`}
         action={
-          <Button size="sm" variant="ghost" onClick={reset}>
-            Reset
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg bg-surface-2 p-0.5 ring-1 ring-border">
+              {LAYOUTS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  title={option.hint}
+                  onClick={() => setLayout(option.id)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    layout === option.id
+                      ? "bg-surface-3 text-text ring-1 ring-border-strong"
+                      : "text-muted hover:text-text"
+                  }`}
+                >
+                  {option.name}
+                </button>
+              ))}
+            </div>
+            <Button size="sm" variant="ghost" onClick={reset}>
+              Reset
+            </Button>
+          </div>
         }
       >
         <div className="overflow-x-auto pb-1">
@@ -154,7 +180,7 @@ export function KeyboardTester() {
             className="relative min-w-[760px]"
             style={{ aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}` }}
           >
-            {KEYS.map((k) => {
+            {keys.map((k) => {
               const isDown = pressed.has(k.code);
               const isSeen = seen.has(k.code);
               return (
@@ -187,11 +213,16 @@ export function KeyboardTester() {
         </div>
 
         <div className="mt-4 border-t border-border pt-3">
-          <Meter value={testedCount / KEYS.length} tone={untested.length ? "accent" : "good"} />
+          <Meter value={testedCount / keys.length} tone={untested.length ? "accent" : "good"} />
           <p className="mt-2 text-xs leading-relaxed text-faint">
             {untested.length === 0
               ? "Every key on the board has registered."
               : `${untested.length} not yet pressed: ${untested.slice(0, 24).map((k) => k.label).join(", ")}${untested.length > 24 ? "…" : ""}`}
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-faint">
+            Switching layout changes the legends, not the codes: `code` always names the
+            physical switch, so the key marked Z on AZERTY still reports KeyW. The ISO
+            board also adds the key beside the left Shift that ANSI does not have.
           </p>
         </div>
       </Panel>
@@ -201,7 +232,7 @@ export function KeyboardTester() {
           <div className="flex flex-wrap gap-x-8 gap-y-4">
             <Stat label="Held now" value={pressed.size} tone={pressed.size > 0 ? "accent" : "default"} />
             <Stat label="Most at once" value={maxSimultaneous} tone={maxSimultaneous >= 6 ? "good" : "default"} />
-            <Stat label="Keys tested" value={`${testedCount} / ${KEYS.length}`} />
+            <Stat label="Keys tested" value={`${testedCount} / ${keys.length}`} />
             <Stat label="Extra codes" value={extraCodes.size} />
           </div>
 

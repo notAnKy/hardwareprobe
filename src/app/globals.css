@@ -89,3 +89,14 @@
     display: none;
   }
 }
+
+/* Drives the display tester's ghosting bars. A CSS animation runs on the
+   compositor, so the motion stays smooth even when the main thread is busy. */
+@keyframes ht-slide {
+  from {
+    transform: translateX(-20vw);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}

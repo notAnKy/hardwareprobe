@@ -51,6 +51,21 @@ export const TOOLS: Tool[] = [
     ),
   },
   {
+    slug: "display",
+    href: "/display",
+    name: "Display Tester",
+    short: "Display",
+    tagline: "Dead pixels, bleed, banding, ghosting",
+    description:
+      "Flood the screen with test patterns to hunt dead and stuck pixels, backlight bleed, colour banding, crushed blacks, ghosting and scaling problems.",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden {...stroke}>
+        <rect x="2" y="3.5" width="20" height="14" rx="2" />
+        <path d="M8.5 21h7M12 17.5V21" />
+      </svg>
+    ),
+  },
+  {
     slug: "mic",
     href: "/mic",
     name: "Mic Tester",
