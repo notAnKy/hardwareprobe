@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HardwareTester
 
-## Getting Started
+Browser hardware diagnostics. Plug something in and test it: controllers, graphics
+adapters, microphones, keyboards and mice. Everything runs client-side — no upload,
+no install, no account.
 
-First, run the development server:
+## Testers
+
+| Route | What it does |
+| --- | --- |
+| `/gamepad` | Four controller slots, live button and axis readouts, a layout diagram that lights up, per-stick circularity and drift analysis, analog trigger travel, and dual-rumble / trigger-rumble tests. Recognises PlayStation, Xbox, Nintendo, 8BitDo, Logitech and other pads by USB vendor and product id. |
+| `/gpu` | Identifies the real adapter behind WebGL and WebGPU, lists limits and extensions, measures display refresh rate, and runs a scalable fragment-shader load with a frame-time plot, average FPS and 1% lows. |
+| `/mic` | Live waveform, frequency spectrum and dBFS level meter with peak hold and clipping detection. Device switching, echo-cancellation / noise-suppression / auto-gain toggles, and a six-second local recording to play back. |
+| `/keyboard` | Full-size board that lights up per key and keeps a tested/untested tally, n-key rollover measurement, raw `code` / `key` / `keyCode` event log, and detection of keys outside the drawn layout. |
+| `/mouse` | Five-button map, scroll-wheel deltas, a movement trail, true report rate measured from coalesced pointer samples, and switch-chatter detection for the double-click fault. |
+
+## Running it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. `npm run build` produces a fully static export —
+every route prerenders, because all measurement happens in the browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Notes on the measurements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Gamepads stay invisible** until the page has seen input from one. That is a
+  browser rule, not a bug; press any button and the pad appears.
+- **Stick circularity** bins the outer travel by angle and reports the spread
+  between the shortest and longest reach. A partial sweep cannot prove roundness,
+  so coverage scales the score.
+- **GPU frame rate is capped by vsync.** A healthy adapter sits pinned at the
+  refresh rate until the shader load outgrows it — raise the iterations until the
+  average drops, and that is where the GPU rather than vsync is deciding.
+- **Mouse report rate** comes from `getCoalescedEvents()`, so it can read the full
+  1000 Hz of a gaming mouse instead of the 60 Hz the page repaints at.
+- **Click chatter** is a press under 15 ms or two presses inside 60 ms — the fault
+  behind a mouse that double-clicks on its own.
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4. No runtime
+dependencies beyond the framework; every tester is built on a plain browser API
+(Gamepad, WebGL/WebGPU, Web Audio, Pointer Events).
