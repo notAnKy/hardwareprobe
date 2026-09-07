@@ -52,6 +52,11 @@ function useTriggerRanges(buttons: readonly PadButton[], key: string) {
   return next.ranges;
 }
 
+/**
+ * One card holds the whole pad: identity, every button, both sticks and the
+ * live diagram. Splitting them across panels pushed the sticks below the fold,
+ * and the point of the tool is watching all of it react at once.
+ */
 export function PadDetail({
   pad,
   getLivePad,
@@ -75,35 +80,10 @@ export function PadDetail({
     [pad.buttons, seen, standard, info.brand],
   );
 
+  const hasSticks = standard && pad.axes.length >= 4;
+
   return (
     <div className="space-y-4">
-      <Panel>
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
-          <div className="w-full min-w-0 lg:w-auto lg:flex-1">
-            <h2 className="truncate text-xl font-semibold tracking-tight">
-              {info.friendlyName}
-            </h2>
-            <p className="mt-0.5 truncate text-xs text-faint" title={pad.id}>
-              {pad.id}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-x-8 gap-y-3">
-            <Stat label="Slot" value={pad.index} />
-            <Stat label="Connected" value={pad.connected ? "Yes" : "No"} tone={pad.connected ? "good" : "bad"} />
-            <Stat label="Mapping" value={pad.mapping} tone={standard ? "good" : "warn"} />
-            <Stat label="Vibration" value={pad.hasVibration ? "Yes" : "No"} tone={pad.hasVibration ? "good" : "default"} />
-            <Stat label="Timestamp" value={pad.timestamp.toFixed(0)} />
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-4">
-          <Stat label="Vendor" value={info.vendorId ? `${info.vendorId}${info.vendorName ? ` · ${info.vendorName}` : ""}` : "Unknown"} />
-          <Stat label="Product" value={info.productId ?? "Unknown"} />
-          <Stat label="Buttons" value={pad.buttons.length} />
-          <Stat label="Axes" value={pad.axes.length} />
-        </div>
-      </Panel>
-
       {!standard && (
         <Notice tone="warn" title="Non-standard mapping">
           The browser could not map this device to the standard layout, so button numbers
@@ -111,30 +91,76 @@ export function PadDetail({
         </Notice>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
-        <Panel
-          title="Buttons"
-          subtitle={`${count} of ${pad.buttons.length} pressed at least once`}
-          action={
-            <Button size="sm" variant="ghost" onClick={reset}>
-              Reset check
-            </Button>
-          }
-        >
-          <ButtonGrid buttons={pad.buttons} brand={info.brand} standard={standard} seen={seen} />
-
-          <div className="mt-4 border-t border-border pt-3">
-            <Meter value={pad.buttons.length ? count / pad.buttons.length : 0} tone={untested.length ? "accent" : "good"} />
-            <p className="mt-2 text-xs text-faint">
-              {untested.length === 0
-                ? "Every button has registered at least once."
-                : `Not yet pressed: ${untested.join(", ")}`}
+      <section className="panel overflow-hidden">
+        {/* Identity */}
+        <header className="flex flex-wrap items-start gap-x-8 gap-y-4 border-b border-border px-4 py-4">
+          <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+            <h2 className="truncate text-xl font-semibold tracking-tight">{info.friendlyName}</h2>
+            <p className="mt-0.5 truncate text-xs text-faint" title={pad.id}>
+              {pad.id}
             </p>
           </div>
-        </Panel>
+          <div className="flex flex-wrap gap-x-7 gap-y-3">
+            <Stat label="Slot" value={pad.index} />
+            <Stat label="Connected" value={pad.connected ? "Yes" : "No"} tone={pad.connected ? "good" : "bad"} />
+            <Stat label="Mapping" value={pad.mapping} tone={standard ? "good" : "warn"} />
+            <Stat label="Vibration" value={pad.hasVibration ? "Yes" : "No"} tone={pad.hasVibration ? "good" : "default"} />
+            <Stat label="Vendor" value={info.vendorId ? `${info.vendorId}${info.vendorName ? ` · ${info.vendorName}` : ""}` : "Unknown"} />
+            <Stat label="Product" value={info.productId ?? "Unknown"} />
+            <Stat label="Buttons" value={pad.buttons.length} />
+            <Stat label="Axes" value={pad.axes.length} />
+            <Stat label="Timestamp" value={pad.timestamp.toFixed(0)} />
+          </div>
+        </header>
 
-        <Panel title="Layout" subtitle="Live view of the standard mapping">
-          <div className="flex flex-col items-center gap-4">
+        <div className="grid gap-5 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
+          {/* Buttons and sticks */}
+          <div className="min-w-0">
+            <div className="mb-2.5 flex items-baseline justify-between gap-3">
+              <div>
+                <h3 className="text-[13px] font-semibold tracking-tight">Buttons</h3>
+                <p className="text-xs text-faint">
+                  {count} of {pad.buttons.length} pressed at least once
+                </p>
+              </div>
+              <Button size="sm" variant="ghost" onClick={reset}>
+                Reset check
+              </Button>
+            </div>
+
+            <ButtonGrid buttons={pad.buttons} brand={info.brand} standard={standard} seen={seen} />
+
+            <div className="mt-3">
+              <Meter value={pad.buttons.length ? count / pad.buttons.length : 0} tone={untested.length ? "accent" : "good"} />
+              <p className="mt-1.5 text-xs leading-relaxed text-faint">
+                {untested.length === 0
+                  ? "Every button has registered at least once."
+                  : `Not yet pressed: ${untested.join(", ")}`}
+              </p>
+            </div>
+
+            {hasSticks && (
+              <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+                <StickPanel
+                  label={axisLabel(0).replace(" X", "")}
+                  x={pad.axes[0]}
+                  y={pad.axes[1]}
+                  axisIndexX={0}
+                  axisIndexY={1}
+                />
+                <StickPanel
+                  label={axisLabel(2).replace(" X", "")}
+                  x={pad.axes[2]}
+                  y={pad.axes[3]}
+                  axisIndexX={2}
+                  axisIndexY={3}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Live diagram and triggers */}
+          <div className="flex min-w-0 flex-col items-center gap-4 xl:border-l xl:border-border xl:pl-5">
             <ControllerDiagram buttons={pad.buttons} axes={pad.axes} brand={info.brand} />
             {standard && (
               <div className="flex gap-8">
@@ -153,15 +179,8 @@ export function PadDetail({
               </div>
             )}
           </div>
-        </Panel>
-      </div>
-
-      {standard && pad.axes.length >= 4 ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <StickPanel label={axisLabel(0).replace(" X", "")} x={pad.axes[0]} y={pad.axes[1]} axisIndexX={0} axisIndexY={1} />
-          <StickPanel label={axisLabel(2).replace(" X", "")} x={pad.axes[2]} y={pad.axes[3]} axisIndexX={2} axisIndexY={3} />
         </div>
-      ) : null}
+      </section>
 
       {(!standard || pad.axes.length > 4) && (
         <Panel title="Raw axes" subtitle="Every axis the device reports, in order">

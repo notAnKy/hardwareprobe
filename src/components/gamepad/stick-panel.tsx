@@ -13,7 +13,7 @@ import {
   type RestStats,
   type StickSample,
 } from "@/lib/stick-analysis";
-import { Button, Meter, Toggle } from "@/components/ui";
+import { Button, Toggle } from "@/components/ui";
 
 const MAX_POINTS = 8000;
 /** Frames between stat recomputes; 6 is ~10 updates a second at 60fps. */
@@ -54,7 +54,7 @@ function StickCanvas({
   useDprCanvas(ref, (ctx, w, h) => {
     const cx = w / 2;
     const cy = h / 2;
-    const r = Math.min(w, h) / 2 - 10;
+    const r = Math.min(w, h) / 2 - 7;
 
     if (mode !== "off") {
       const buf = points.current;
@@ -91,7 +91,7 @@ function StickCanvas({
 
     const trace = points.current;
     if (mode !== "off" && trace.length > 1) {
-      ctx.strokeStyle = withAlpha(mode === "drift" ? colors.warn : colors.accent, 0.55);
+      ctx.strokeStyle = withAlpha(mode === "drift" ? colors.warn : colors.accent, 0.6);
       ctx.lineWidth = 1.25;
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -115,18 +115,22 @@ function StickCanvas({
 
     ctx.fillStyle = withAlpha(colors.accent, 0.18);
     ctx.beginPath();
-    ctx.arc(dx, dy, hot ? 11 : 7, 0, Math.PI * 2);
+    ctx.arc(dx, dy, hot ? 9 : 6, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = hot ? colors.accent : colors.muted;
     ctx.beginPath();
-    ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+    ctx.arc(dx, dy, 4, 0, Math.PI * 2);
     ctx.fill();
   });
 
   return <canvas ref={ref} className="h-full w-full" />;
 }
 
+/**
+ * Compact enough to sit beside its twin inside the main pad card, so the sticks
+ * stay on screen with the buttons and the diagram rather than a scroll away.
+ */
 export function StickPanel({
   label,
   x,
@@ -146,7 +150,8 @@ export function StickPanel({
   const [rest, setRest] = useState<RestStats>(EMPTY_REST);
 
   const magnitude = Math.hypot(x, y);
-  const angle = magnitude < 0.02 ? 0 : (Math.atan2(-y, x) * 180) / Math.PI;
+  const rawAngle = magnitude < 0.02 ? 0 : (Math.atan2(-y, x) * 180) / Math.PI;
+  const angle = rawAngle < 0 ? rawAngle + 360 : rawAngle;
   const drift = useMemo(() => driftVerdict(rest.maxDrift), [rest.maxDrift]);
 
   const setModeAndReset = (next: Mode) => {
@@ -155,16 +160,16 @@ export function StickPanel({
   };
 
   return (
-    <div className="panel flex flex-col overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <h3 className="flex-1 text-[13px] font-semibold tracking-tight">{label}</h3>
-        <span className="readout text-xs text-faint">
-          {magnitude.toFixed(3)} @ {angle >= 0 ? angle.toFixed(0) : (angle + 360).toFixed(0)}&deg;
+    <div className="rounded-xl border border-border bg-surface-2/40 p-3">
+      <div className="mb-2.5 flex items-baseline justify-between gap-2">
+        <h4 className="text-xs font-semibold tracking-tight">{label}</h4>
+        <span className={`readout text-[11px] ${magnitude > 0.08 ? "text-accent" : "text-faint"}`}>
+          {magnitude.toFixed(3)} @ {angle.toFixed(0)}&deg;
         </span>
-      </header>
+      </div>
 
-      <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)]">
-        <div className="mx-auto aspect-square w-full max-w-[200px]">
+      <div className="flex gap-3">
+        <div className="h-[124px] w-[124px] shrink-0">
           <StickCanvas
             x={x}
             y={y}
@@ -174,65 +179,57 @@ export function StickPanel({
             onRest={setRest}
           />
         </div>
-
-        <div className="flex flex-col gap-3">
-          <AxisRow label={`Axis ${axisIndexX}`} sub="Horizontal" value={x} />
-          <AxisRow label={`Axis ${axisIndexY}`} sub="Vertical" value={y} />
-
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
-            <Toggle
-              checked={mode === "circularity"}
-              onChange={(on) => setModeAndReset(on ? "circularity" : "off")}
-              label="Circularity"
-              hint="Roll the stick around the outer edge a few times"
-            />
-            <Toggle
-              checked={mode === "drift"}
-              onChange={(on) => setModeAndReset(on ? "drift" : "off")}
-              label="Drift"
-              hint="Let go of the stick and leave it alone"
-            />
-            {mode !== "off" && (
-              <Button size="sm" variant="ghost" onClick={() => setResetKey((k) => k + 1)}>
-                Clear
-              </Button>
-            )}
-          </div>
-
-          {mode === "circularity" && <CircularityReadout stats={circ} />}
-          {mode === "drift" && <DriftReadout stats={rest} verdict={drift} />}
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
+          <AxisRow index={axisIndexX} sub="X" value={x} />
+          <AxisRow index={axisIndexY} sub="Y" value={y} />
         </div>
       </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-2.5">
+        <Toggle
+          checked={mode === "circularity"}
+          onChange={(on) => setModeAndReset(on ? "circularity" : "off")}
+          label={<span className="text-xs">Circularity</span>}
+          hint="Roll the stick around the outer edge a few times"
+        />
+        <Toggle
+          checked={mode === "drift"}
+          onChange={(on) => setModeAndReset(on ? "drift" : "off")}
+          label={<span className="text-xs">Drift</span>}
+          hint="Let go of the stick and leave it alone"
+        />
+        {mode !== "off" && (
+          <Button size="sm" variant="ghost" onClick={() => setResetKey((k) => k + 1)}>
+            Clear
+          </Button>
+        )}
+      </div>
+
+      {mode === "circularity" && <CircularityReadout stats={circ} />}
+      {mode === "drift" && <DriftReadout stats={rest} verdict={drift} />}
     </div>
   );
 }
 
-function AxisRow({ label, sub, value }: { label: string; sub: string; value: number }) {
+function AxisRow({ index, sub, value }: { index: number; sub: string; value: number }) {
   // Axes run -1..1; the meter shows deflection from centre in either direction.
   const pct = Math.abs(value);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-muted">
-          {label} <span className="text-faint">{sub}</span>
+        <span className="truncate text-[11px] font-medium text-muted">
+          Axis {index} <span className="text-faint">{sub}</span>
         </span>
-        <span
-          className={`readout text-[13px] font-medium ${
-            pct > 0.02 ? "text-text" : "text-faint"
-          }`}
-        >
+        <span className={`readout text-xs font-medium ${pct > 0.02 ? "text-text" : "text-faint"}`}>
           {value >= 0 ? "+" : ""}
           {value.toFixed(5)}
         </span>
       </div>
-      <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
+      <div className="relative mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
         <div className="absolute inset-y-0 left-1/2 w-px bg-border-strong" />
         <div
           className="absolute inset-y-0 rounded-full bg-accent transition-[width,left] duration-75"
-          style={{
-            left: value >= 0 ? "50%" : `${50 - pct * 50}%`,
-            width: `${pct * 50}%`,
-          }}
+          style={{ left: value >= 0 ? "50%" : `${50 - pct * 50}%`, width: `${pct * 50}%` }}
         />
       </div>
     </div>
@@ -241,24 +238,29 @@ function AxisRow({ label, sub, value }: { label: string; sub: string; value: num
 
 function CircularityReadout({ stats }: { stats: CircularityStats }) {
   const enough = stats.coverage > 0.85;
-  const tone = !enough ? "text-muted" : stats.deviation < 0.1 ? "text-good" : stats.deviation < 0.2 ? "text-warn" : "text-bad";
+  const tone = !enough
+    ? "text-muted"
+    : stats.deviation < 0.1
+      ? "text-good"
+      : stats.deviation < 0.2
+        ? "text-warn"
+        : "text-bad";
 
   return (
-    <div className="rounded-lg bg-surface-2 p-3">
-      <div className="mb-2 flex items-baseline justify-between">
+    <div className="mt-2.5 rounded-lg bg-surface-3/60 p-2.5">
+      <div className="flex items-baseline justify-between gap-2">
         <span className="label">Roundness</span>
-        <span className={`readout text-lg font-semibold ${tone}`}>
-          {enough ? `${stats.score}%` : "--"}
+        <span className={`readout text-base font-semibold ${tone}`}>
+          {enough ? `${stats.score}%` : `${Math.round(stats.coverage * 100)}% swept`}
         </span>
       </div>
-      <Meter value={stats.coverage} tone={enough ? "good" : "accent"} />
-      <p className="mt-2 text-xs text-faint">
+      <p className="mt-1 text-[11px] leading-relaxed text-faint">
         {enough
           ? `Reach varies ${(stats.deviation * 100).toFixed(1)}% between ${stats.minRadius.toFixed(3)} and ${stats.maxRadius.toFixed(3)}.`
-          : `Roll the stick fully around the edge. ${Math.round(stats.coverage * 100)}% of directions covered.`}
+          : "Roll the stick fully around the outer edge."}
       </p>
       {stats.overshoot > 0.005 && (
-        <p className="mt-1 text-xs text-warn">
+        <p className="mt-1 text-[11px] text-warn">
           Reported {(1 + stats.overshoot).toFixed(3)} at full deflection, past the 1.000 limit.
         </p>
       )}
@@ -275,16 +277,16 @@ function DriftReadout({
 }) {
   const toneClass = { good: "text-good", warn: "text-warn", bad: "text-bad" }[verdict.tone];
   return (
-    <div className="rounded-lg bg-surface-2 p-3">
-      <div className="mb-2 flex items-baseline justify-between">
+    <div className="mt-2.5 rounded-lg bg-surface-3/60 p-2.5">
+      <div className="flex items-baseline justify-between gap-2">
         <span className="label">Resting drift</span>
-        <span className={`readout text-lg font-semibold ${toneClass}`}>
+        <span className={`readout text-base font-semibold ${toneClass}`}>
           {stats.samples > 0 ? stats.maxDrift.toFixed(4) : "--"}
         </span>
       </div>
-      <p className="text-xs text-faint">
+      <p className="mt-1 text-[11px] leading-relaxed text-faint">
         {stats.samples > 30
-          ? `${verdict.label}. Parks at ${stats.centerX >= 0 ? "+" : ""}${stats.centerX.toFixed(4)}, ${stats.centerY >= 0 ? "+" : ""}${stats.centerY.toFixed(4)} over ${stats.samples} samples.`
+          ? `${verdict.label}. Parks at ${stats.centerX >= 0 ? "+" : ""}${stats.centerX.toFixed(4)}, ${stats.centerY >= 0 ? "+" : ""}${stats.centerY.toFixed(4)}.`
           : "Take your hands off the stick and leave it still."}
       </p>
     </div>

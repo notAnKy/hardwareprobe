@@ -73,7 +73,7 @@ export function ButtonGrid({
   seen: boolean[];
 }) {
   return (
-    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 2xl:grid-cols-9">
+    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
       {buttons.map((button, i) => (
         <ButtonCell
           key={i}
