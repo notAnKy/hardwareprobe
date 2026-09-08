@@ -91,3 +91,7 @@ browser API — Gamepad, WebGL/WebGPU, Web Audio, Pointer Events, Fullscreen.
 
 Text contrast meets WCAG AA throughout, and no page scrolls horizontally at
 375 px.
+
+## Licence
+
+[MIT](LICENSE) © Mohamed Ali Jemmali
