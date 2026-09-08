@@ -263,12 +263,12 @@ export function SpeakerTester() {
                 key={hz}
                 className={`overflow-hidden rounded-lg ring-1 transition ${
                   activeStep === hz
-                    ? "ring-accent"
+                    ? "border-accent"
                     : state === "yes"
-                      ? "ring-good/40"
+                      ? "border-good/50"
                       : state === "no"
-                        ? "ring-bad/40"
-                        : "ring-border"
+                        ? "border-bad/50"
+                        : "border-border"
                 }`}
               >
                 <button
@@ -284,20 +284,20 @@ export function SpeakerTester() {
                 >
                   {hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`}
                 </button>
-                <div className="flex divide-x divide-border border-t border-border">
+                <div className="flex border-t border-border">
                   <button
                     type="button"
                     onClick={() => setRangeHeard((r) => ({ ...r, [hz]: "yes" }))}
-                    className="flex-1 bg-surface py-1 text-[10px] text-faint transition hover:text-good"
+                    className="flex-1 border-r border-border bg-surface px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-faint transition hover:bg-good/10 hover:text-good"
                   >
-                    heard
+                    Heard
                   </button>
                   <button
                     type="button"
                     onClick={() => setRangeHeard((r) => ({ ...r, [hz]: "no" }))}
-                    className="flex-1 bg-surface py-1 text-[10px] text-faint transition hover:text-bad"
+                    className="flex-1 bg-surface px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-faint transition hover:bg-bad/10 hover:text-bad"
                   >
-                    silent
+                    Silent
                   </button>
                 </div>
               </div>

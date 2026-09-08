@@ -21,7 +21,7 @@ export const THEME_KEYS = [
   "good",
   "warn",
   "bad",
-  "violet",
+  "info",
 ] as const;
 
 export type ThemeKey = (typeof THEME_KEYS)[number];
@@ -29,20 +29,20 @@ export type ThemeColors = Record<ThemeKey, string>;
 
 /** Values matching globals.css, used before the document can be measured. */
 const FALLBACK: ThemeColors = {
-  bg: "#0a0c10",
-  surface: "#11141a",
-  "surface-2": "#171b23",
-  "surface-3": "#1e232d",
-  border: "#262c37",
-  "border-strong": "#333b49",
-  text: "#e7eaf0",
-  muted: "#8e97a8",
-  faint: "#5d6675",
-  accent: "#4f8cff",
-  good: "#3ddc97",
-  warn: "#f5b342",
-  bad: "#ff6b6b",
-  violet: "#a78bfa",
+  bg: "#0a0a0a",
+  surface: "#0e0e0e",
+  "surface-2": "#141414",
+  "surface-3": "#1c1c1c",
+  border: "#242424",
+  "border-strong": "#383838",
+  text: "#e6e3dd",
+  muted: "#8b877f",
+  faint: "#57544e",
+  accent: "#ffb000",
+  good: "#46d17f",
+  warn: "#ff9d3d",
+  bad: "#ff5f56",
+  info: "#6fb7ff",
 };
 
 export function readThemeColors(): ThemeColors {

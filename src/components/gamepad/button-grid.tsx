@@ -45,7 +45,7 @@ const ButtonCell = memo(function ButtonCell({
             <path d="m3 8.5 3.5 3.5L13 4.5" />
           </svg>
         )}
-        {touched && !pressed && <span className="text-[10px] text-violet">touch</span>}
+        {touched && !pressed && <span className="text-[10px] text-info">touch</span>}
       </div>
       <div className="relative mt-0.5 truncate text-[11px] font-medium text-muted">
         {standard ? buttonLabel(index, brand) : "—"}

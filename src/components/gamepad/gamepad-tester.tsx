@@ -47,9 +47,7 @@ export function GamepadTester() {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    pad ? "bg-good" : "bg-border-strong"
-                  }`}
+                  className={`h-1.5 w-1.5 shrink-0 ${pad ? "bg-good" : "bg-border-strong"}`}
                 />
                 <span className="text-[11px] font-semibold text-faint">SLOT {i + 1}</span>
               </div>
@@ -82,9 +80,8 @@ export function GamepadTester() {
 function WaitingForPad() {
   return (
     <div className="panel flex flex-col items-center gap-5 px-6 py-16 text-center">
-      <span className="relative grid h-16 w-16 place-items-center rounded-2xl bg-surface-2 text-accent ring-1 ring-border">
-        <span className="absolute inset-0 animate-ping rounded-2xl bg-accent/10" />
-        <svg viewBox="0 0 24 24" className="relative h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <span className="grid h-14 w-14 place-items-center border border-border text-accent">
+        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M6.5 8h11a4 4 0 0 1 3.9 3l1 5.4a2.4 2.4 0 0 1-4.3 1.9L16 15.5H8l-2.1 2.8A2.4 2.4 0 0 1 1.6 16.4l1-5.4A4 4 0 0 1 6.5 8Z" />
           <path d="M6.2 11v2.4M5 12.2h2.4M15.6 11.4h.01M18 13h.01" />
         </svg>

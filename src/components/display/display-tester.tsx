@@ -99,16 +99,16 @@ export function DisplayTester() {
         minute to adjust — most reported &ldquo;bleed&rdquo; is just a bright room.
       </Notice>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid border-l border-t border-border sm:grid-cols-2 xl:grid-cols-3">
         {DISPLAY_TESTS.map((test) => (
           <button
             key={test.id}
             type="button"
             onClick={() => open(test)}
-            className="group panel flex flex-col p-5 text-left transition hover:border-border-strong hover:bg-surface-2"
+            className="group flex flex-col border-b border-r border-border p-5 text-left transition hover:bg-surface"
           >
-            <h2 className="text-[15px] font-semibold tracking-tight">{test.name}</h2>
-            <p className="mt-0.5 text-[13px] text-accent/80">{test.tagline}</p>
+            <h2 className="text-[12px] font-medium uppercase tracking-[0.12em] transition group-hover:text-accent">{test.name}</h2>
+            <p className="mt-1 text-[11px] text-faint">{test.tagline}</p>
             <p className="mt-3 flex-1 text-[13px] leading-relaxed text-muted">
               {test.description}
             </p>
@@ -131,7 +131,7 @@ export function DisplayTester() {
         <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {DISPLAY_TESTS.map((test) => (
             <div key={test.id}>
-              <dt className="text-[13px] font-semibold">{test.name}</dt>
+              <dt className="text-[11px] font-medium uppercase tracking-[0.12em]">{test.name}</dt>
               <dd className="mt-1 text-xs leading-relaxed text-muted">{test.guidance}</dd>
             </div>
           ))}

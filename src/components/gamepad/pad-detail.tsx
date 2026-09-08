@@ -95,7 +95,7 @@ export function PadDetail({
         {/* Identity */}
         <header className="flex flex-wrap items-start gap-x-8 gap-y-4 border-b border-border px-4 py-4">
           <div className="w-full min-w-0 lg:w-auto lg:flex-1">
-            <h2 className="truncate text-xl font-semibold tracking-tight">{info.friendlyName}</h2>
+            <h2 className="truncate text-base uppercase tracking-[0.1em]">{info.friendlyName}</h2>
             <p className="mt-0.5 truncate text-xs text-faint" title={pad.id}>
               {pad.id}
             </p>
@@ -118,7 +118,7 @@ export function PadDetail({
           <div className="min-w-0">
             <div className="mb-2.5 flex items-baseline justify-between gap-3">
               <div>
-                <h3 className="text-[13px] font-semibold tracking-tight">Buttons</h3>
+                <h3 className="text-[11px] font-medium uppercase tracking-[0.14em]">Buttons</h3>
                 <p className="text-xs text-faint">
                   {count} of {pad.buttons.length} pressed at least once
                 </p>
@@ -194,10 +194,10 @@ export function PadDetail({
                     {value.toFixed(5)}
                   </span>
                 </div>
-                <div className="relative mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                <div className="relative mt-1.5 h-1.5 overflow-hidden bg-surface-3">
                   <div className="absolute inset-y-0 left-1/2 w-px bg-border-strong" />
                   <div
-                    className="absolute inset-y-0 rounded-full bg-accent transition-[width,left] duration-75"
+                    className="absolute inset-y-0 bg-accent transition-[width,left] duration-75"
                     style={{
                       left: value >= 0 ? "50%" : `${50 - Math.abs(value) * 50}%`,
                       width: `${Math.abs(value) * 50}%`,

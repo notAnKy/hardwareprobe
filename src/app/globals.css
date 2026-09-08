@@ -1,24 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0a0c10;
-  --color-surface: #11141a;
-  --color-surface-2: #171b23;
-  --color-surface-3: #1e232d;
-  --color-border: #262c37;
-  --color-border-strong: #333b49;
-  --color-text: #e7eaf0;
-  --color-muted: #8e97a8;
-  --color-faint: #5d6675;
-  --color-accent: #4f8cff;
-  --color-accent-dim: #1d3459;
-  --color-good: #3ddc97;
-  --color-warn: #f5b342;
-  --color-bad: #ff6b6b;
-  --color-violet: #a78bfa;
+  /* Flat near-black. No layered gradients: depth comes from hairline rules. */
+  --color-bg: #0a0a0a;
+  --color-surface: #0e0e0e;
+  --color-surface-2: #141414;
+  --color-surface-3: #1c1c1c;
+  --color-border: #242424;
+  --color-border-strong: #383838;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  /* Slightly warm off-white, the way an amber CRT reads. */
+  --color-text: #e6e3dd;
+  --color-muted: #8b877f;
+  --color-faint: #57544e;
+
+  /* Amber phosphor. Reserved for live values and active state - if everything
+     is accented, nothing is. */
+  --color-accent: #ffb000;
+  --color-accent-dim: #33240a;
+  --color-good: #46d17f;
+  --color-warn: #ff9d3d;
+  --color-bad: #ff5f56;
+  --color-info: #6fb7ff;
+
+  --font-sans: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Square corners throughout. Setting the scale to zero means no component
+     has to remember not to round itself. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
 }
 
 @layer base {
@@ -30,42 +47,72 @@
   body {
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
     overscroll-behavior-y: none;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+    background: var(--color-accent);
+    color: #000;
   }
 
   *:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: 1px solid var(--color-accent);
+    outline-offset: 1px;
   }
 }
 
 @layer components {
+  /* A panel is a hairline box on the page ground, not a floating card. */
   .panel {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
   }
 
   .label {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-faint);
   }
 
   .readout {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Section heading: uppercase, tracked, with a rule running to the edge. */
+  .rule-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .rule-heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
   }
 }
 
-/* Scrollbars, so long logs don't look like a different app. */
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Square, unobtrusive scrollbars so they match the rest of the chrome. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
@@ -76,18 +123,9 @@
 }
 *::-webkit-scrollbar-thumb {
   background: var(--color-border-strong);
-  border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: content-box;
 }
-
-@layer utilities {
-  .scrollbar-none {
-    scrollbar-width: none;
-  }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
-  }
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-faint);
 }
 
 /* Drives the display tester's ghosting bars. A CSS animation runs on the

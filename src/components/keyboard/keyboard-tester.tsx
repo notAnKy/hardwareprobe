@@ -197,7 +197,7 @@ export function KeyboardTester() {
                   <div
                     className={`flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[5px] border text-center leading-none transition-colors duration-75 ${
                       isDown
-                        ? "border-accent bg-accent text-white shadow-[0_0_14px_-2px_var(--color-accent)]"
+                        ? "border-accent bg-accent text-black"
                         : isSeen
                           ? "border-good/40 bg-good/12 text-good"
                           : "border-border bg-surface-2 text-muted"

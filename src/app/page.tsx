@@ -3,42 +3,50 @@ import { TOOLS } from "@/lib/tools";
 
 export default function Home() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-20">
-      <section className="max-w-2xl">
-        <p className="label mb-3">Browser hardware diagnostics</p>
-        <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-16">
+      {/* Rule runs the full width; the copy inside stays a readable measure. */}
+      <section className="border-b border-border pb-10">
+        <div className="max-w-3xl">
+        <p className="label mb-4">Browser hardware diagnostics</p>
+        <h1 className="text-balance text-3xl leading-tight sm:text-[40px] sm:leading-[1.15]">
           Find out whether it&apos;s{" "}
           <span className="text-accent">your hardware</span> or the game.
         </h1>
-        <p className="mt-5 text-pretty text-[15px] leading-relaxed text-muted">
-          Plug something in and test it right here. Controllers, graphics
-          adapters, microphones, keyboards and mice — live readouts, real
-          measurements, no install. Nothing is uploaded; every test runs locally
-          in the browser.
+        <p className="mt-5 max-w-xl text-pretty text-[13px] leading-relaxed text-muted">
+          Plug something in and test it right here. Controllers, monitors, graphics
+          adapters, speakers, microphones, keyboards and mice — live readouts and real
+          measurements, no install. Nothing is uploaded; every test runs locally in the
+          browser.
         </p>
+        </div>
       </section>
 
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TOOLS.map((tool) => (
+      {/* One hairline grid. Shared borders rather than separated cards. */}
+      <div className="mt-10 grid border-l border-t border-border sm:grid-cols-2 xl:grid-cols-3">
+        {TOOLS.map((tool, i) => (
           <Link
             key={tool.slug}
             href={tool.href}
-            className="group panel relative flex flex-col overflow-hidden p-5 transition hover:border-border-strong hover:bg-surface-2"
+            className="group flex flex-col border-b border-r border-border p-5 transition hover:bg-surface"
           >
-            <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent opacity-0 transition group-hover:opacity-100" />
-            <span className="mb-4 grid h-10 w-10 place-items-center rounded-lg bg-surface-2 text-accent ring-1 ring-border transition group-hover:bg-accent/12 group-hover:ring-accent/30">
-              <span className="block h-5.5 w-5.5">{tool.icon}</span>
-            </span>
-            <h2 className="text-[15px] font-semibold tracking-tight">{tool.name}</h2>
-            <p className="mt-0.5 text-[13px] text-accent/80">{tool.tagline}</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">
+            <div className="flex items-center gap-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center border border-border text-muted transition group-hover:border-accent group-hover:text-accent">
+                <span className="block h-4.5 w-4.5">{tool.icon}</span>
+              </span>
+              <span className="label">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+
+            <h2 className="mt-4 text-[13px] font-medium uppercase tracking-[0.12em] transition group-hover:text-accent">
+              {tool.name}
+            </h2>
+            <p className="mt-1 text-[11px] text-faint">{tool.tagline}</p>
+            <p className="mt-3 flex-1 text-[12px] leading-relaxed text-muted">
               {tool.description}
             </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-faint transition group-hover:text-text">
-              Open tester
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
+
+            <span className="mt-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-faint transition group-hover:text-text">
+              Open
+              <span className="h-px w-6 bg-border-strong transition group-hover:w-10 group-hover:bg-accent" />
             </span>
           </Link>
         ))}

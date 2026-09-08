@@ -8,21 +8,22 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/12 text-accent ring-1 ring-accent/25 transition group-hover:bg-accent/20">
-            <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7Z" />
-              <path d="M12 12 3.5 7M12 12v9.5M12 12l8.5-5" />
+    <header className="sticky top-0 z-40 border-b border-border bg-bg">
+      <div className="mx-auto flex max-w-7xl items-stretch gap-6 px-4 sm:px-6">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5 py-3">
+          {/* A test point: crosshair inside a square pad. */}
+          <span className="grid h-7 w-7 place-items-center border border-border-strong text-accent transition group-hover:border-accent">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+              <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span className="text-[15px] font-semibold tracking-tight">
-            Hardware<span className="text-muted">Tester</span>
+          <span className="text-[13px] font-medium uppercase tracking-[0.16em]">
+            Hardware<span className="text-muted">Probe</span>
           </span>
         </Link>
 
-        <nav className="-mx-1 flex flex-1 items-center gap-0.5 overflow-x-auto scrollbar-none">
+        <nav className="flex flex-1 items-stretch overflow-x-auto scrollbar-none">
           {TOOLS.map((tool) => {
             const active = pathname === tool.href;
             return (
@@ -30,10 +31,10 @@ export function SiteHeader() {
                 key={tool.slug}
                 href={tool.href}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium transition ${
+                className={`flex shrink-0 items-center border-b-2 px-3.5 text-[11px] font-medium uppercase tracking-[0.12em] transition ${
                   active
-                    ? "bg-surface-2 text-text ring-1 ring-border-strong"
-                    : "text-muted hover:bg-surface hover:text-text"
+                    ? "border-accent text-accent"
+                    : "border-transparent text-muted hover:text-text"
                 }`}
               >
                 {tool.short}
@@ -41,7 +42,6 @@ export function SiteHeader() {
             );
           })}
         </nav>
-
       </div>
     </header>
   );

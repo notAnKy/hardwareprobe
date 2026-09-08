@@ -373,7 +373,7 @@ function LevelMeter({
     <div>
       <div className="relative h-7 w-full overflow-hidden rounded-lg bg-surface-3">
         <div
-          className="absolute inset-y-0 left-0 bg-gradient-to-r from-good via-good to-warn transition-[width] duration-75"
+          className="absolute inset-y-0 left-0 bg-good transition-[width] duration-75"
           style={{ width: `${meterFraction(rmsDb) * 100}%` }}
         />
         <div

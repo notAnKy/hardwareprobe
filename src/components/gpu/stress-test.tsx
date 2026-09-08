@@ -280,7 +280,7 @@ export function StressTest() {
       <div className="relative overflow-hidden rounded-xl border border-border bg-surface-2">
         <canvas ref={canvasRef} className="block h-56 w-full sm:h-72" />
         {!running && (
-          <div className="absolute inset-0 grid place-items-center bg-bg/70 backdrop-blur-[2px]">
+          <div className="absolute inset-0 grid place-items-center bg-bg/85">
             <div className="text-center">
               <p className="text-[13px] font-medium text-muted">
                 {result ? "Run finished" : "Idle"}
@@ -292,9 +292,9 @@ export function StressTest() {
           </div>
         )}
         {running && (
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-bg/70 px-2.5 py-1 text-[11px] font-semibold text-good backdrop-blur">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-good" />
-            RUNNING
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 border border-good/50 bg-bg px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-good">
+            <span className="h-1.5 w-1.5 bg-good" />
+            Running
           </span>
         )}
       </div>

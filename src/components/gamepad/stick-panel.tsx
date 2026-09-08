@@ -162,7 +162,7 @@ export function StickPanel({
   return (
     <div className="rounded-xl border border-border bg-surface-2/40 p-3">
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <h4 className="text-xs font-semibold tracking-tight">{label}</h4>
+        <h4 className="text-[11px] font-medium uppercase tracking-[0.12em]">{label}</h4>
         <span className={`readout text-[11px] ${magnitude > 0.08 ? "text-accent" : "text-faint"}`}>
           {magnitude.toFixed(3)} @ {angle.toFixed(0)}&deg;
         </span>
@@ -225,10 +225,10 @@ function AxisRow({ index, sub, value }: { index: number; sub: string; value: num
           {value.toFixed(5)}
         </span>
       </div>
-      <div className="relative mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+      <div className="relative mt-1 h-1.5 overflow-hidden bg-surface-3">
         <div className="absolute inset-y-0 left-1/2 w-px bg-border-strong" />
         <div
-          className="absolute inset-y-0 rounded-full bg-accent transition-[width,left] duration-75"
+          className="absolute inset-y-0 bg-accent transition-[width,left] duration-75"
           style={{ left: value >= 0 ? "50%" : `${50 - pct * 50}%`, width: `${pct * 50}%` }}
         />
       </div>

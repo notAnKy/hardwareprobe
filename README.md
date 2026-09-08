@@ -1,4 +1,4 @@
-# HardwareTester
+# HardwareProbe
 
 Browser hardware diagnostics. Plug something in and test it: controllers, graphics
 adapters, microphones, keyboards and mice. Everything runs client-side — no upload,
