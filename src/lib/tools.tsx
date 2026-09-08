@@ -81,6 +81,21 @@ export const TOOLS: Tool[] = [
     ),
   },
   {
+    slug: "speakers",
+    href: "/speakers",
+    name: "Speaker Tester",
+    short: "Speakers",
+    tagline: "Channels, sweep, tones, output meter",
+    description:
+      "Check speakers or headphones: prove each channel plays on the right side, sweep 20 Hz to 20 kHz to find buzzing or a dead range, and watch a live meter that shows sound is leaving the page.",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden {...stroke}>
+        <path d="M11 4.5 6 8.5H3v7h3l5 4z" />
+        <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.2a8 8 0 0 1 0 11.6" />
+      </svg>
+    ),
+  },
+  {
     slug: "keyboard",
     href: "/keyboard",
     name: "Keyboard Tester",
