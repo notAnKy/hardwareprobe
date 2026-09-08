@@ -9,10 +9,13 @@
   --color-border: #242424;
   --color-border-strong: #383838;
 
-  /* Slightly warm off-white, the way an amber CRT reads. */
+  /* Slightly warm off-white, the way an amber CRT reads. The muted and faint
+     steps are set where they are because both carry real body copy at 11-12px:
+     faint clears WCAG AA (4.69:1 on surface-2), muted 7.10:1. Do not darken
+     them for looks - the explanatory text on every tester depends on them. */
   --color-text: #e6e3dd;
-  --color-muted: #8b877f;
-  --color-faint: #57544e;
+  --color-muted: #a5a099;
+  --color-faint: #858077;
 
   /* Amber phosphor. Reserved for live values and active state - if everything
      is accented, nothing is. */
