@@ -94,4 +94,4 @@ Text contrast meets WCAG AA throughout, and no page scrolls horizontally at
 
 ## Licence
 
-[MIT](LICENSE) © Mohamed Ali Jemmali
+© Mohamed Ali Jemmali. All rights reserved.
