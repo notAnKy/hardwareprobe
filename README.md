@@ -3,8 +3,13 @@
 Browser hardware diagnostics. Plug something in and test it — controllers,
 monitors, graphics adapters, speakers, microphones, keyboards and mice.
 
-Everything runs client-side. No install, no account, no backend, and nothing is
-uploaded: the app stores no cookies and no local data of any kind.
+Every test runs client-side. No install, no account, no backend. Your
+measurements never leave your browser and the app stores no cookies and no local
+data of any kind.
+
+The hosted version collects anonymous, cookieless page analytics (Vercel Web
+Analytics and Speed Insights) — pageviews and Core Web Vitals only. Nothing a
+tester measures is part of that.
 
 ![Gamepad tester showing a connected DualShock 4 with live button, stick and trigger readouts](docs/screenshots/gamepad.png)
 
@@ -86,8 +91,10 @@ A few things that are easy to get wrong, and how this handles them:
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4.
 
-**No runtime dependencies beyond the framework.** Every tester sits directly on a
-browser API — Gamepad, WebGL/WebGPU, Web Audio, Pointer Events, Fullscreen.
+Every tester sits directly on a browser API — Gamepad, WebGL/WebGPU, Web Audio,
+Pointer Events, Fullscreen — with no library between. The only runtime
+dependencies are `@vercel/analytics` and `@vercel/speed-insights`, which measure
+the page rather than anything a tester does.
 
 Text contrast meets WCAG AA throughout, and no page scrolls horizontally at
 375 px.

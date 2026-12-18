@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s — HardwareProbe",
   },
   description:
-    "Browser hardware diagnostics. Test controllers, monitors, graphics adapters, speakers, microphones, keyboards and mice with live readouts. Nothing is uploaded — everything runs locally.",
+    "Browser hardware diagnostics. Test controllers, monitors, graphics adapters, speakers, microphones, keyboards and mice with live readouts. Every measurement runs locally in your browser and is never uploaded.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,11 +25,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-border px-4 py-5 sm:px-6">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-faint">
-            <span>Everything runs in your browser. No data leaves this machine.</span>
-            <span className="ml-auto">Best results in a Chromium browser.</span>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-faint">
+            <span>Test results never leave your browser.</span>
+            <span>Anonymous page analytics, no cookies.</span>
+            <span className="sm:ml-auto">Best results in a Chromium browser.</span>
           </div>
         </footer>
+        {/*
+          Vercel Web Analytics and Speed Insights. Both are cookieless and
+          measure the page, not the person: pageviews, referrer, device class,
+          and Core Web Vitals. Nothing a tester measures — no audio, no gamepad
+          state, no device identifiers — is ever sent anywhere, which is why the
+          footer draws that line explicitly rather than claiming nothing at all
+          is collected.
+        */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
